@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Keep SHA-pinned GitHub Actions current (supply chain).
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+  # Rust host tools.
+  - package-ecosystem: cargo
+    directory: "/host-tools/p2a"
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: "/host-tools/mtddump"
+    schedule:
+      interval: weekly

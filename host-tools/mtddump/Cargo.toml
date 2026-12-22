@@ -1,0 +1,12 @@
+[package]
+name = "mtddump"
+version = "0.1.0"
+edition = "2021"
+description = "Stream an MTD/char device off the ASMB6 BMC over TCP, with an FNV-1a check"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1

@@ -1,0 +1,56 @@
+name: CI
+# Lightweight validation on PRs and pushes to main. Produces NO artifacts —
+# releases are cut from semver tags (see release.yml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scrub:
+    name: secret scrub
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: No secrets / PII in the tree
+        run: bash scrub-check.sh .
+
+  rust:
+    name: host tools
+    runs-on: ubuntu-latest
+    env:
+      # Validate on the runner's native target; the crates pin a musl/rust-lld
+      # build (see .cargo/config.toml) that the release job uses instead.
+      CARGO_BUILD_TARGET: x86_64-unknown-linux-gnu
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pin Rust toolchain
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --component clippy,rustfmt
+          rustup default 1.95.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('host-tools/**/Cargo.lock') }}
+      - name: fmt / clippy / build / test
+        run: |
+          set -e
+          for c in host-tools/p2a host-tools/mtddump; do
+            echo "::group::$c"
+            ( cd "$c"
+              cargo fmt --check
+              cargo clippy --all-targets --locked -- -D warnings
+              cargo build --locked
+              cargo test --locked )
+            echo "::endgroup::"
+          done

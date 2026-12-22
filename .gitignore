@@ -1,0 +1,5 @@
+target/
+*.bin
+
+# local-only secret-scan patterns (unit-specific identifiers)
+.scrub-local

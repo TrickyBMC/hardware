@@ -1,0 +1,15 @@
+[package]
+name = "p2a"
+version = "0.1.0"
+edition = "2021"
+description = "Host-side AST2300 P2A (PCIe->AHB) peek/poke + flash read, over the ASPEED VGA BAR"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1
